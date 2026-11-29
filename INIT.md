@@ -362,6 +362,18 @@ For 2FA-only services. Site TOTPs tied to logins live embedded in `pass.age`. Th
 
 Lifecycle and admin commands live under `system`; data commands stay top level. There is **no `help` subcommand** — use `--help` anywhere, or run bare `nvlt` for the command list.
 
+### Interactive browser (`nvlt ui`)
+
+Full-screen read-only browser built with `ratatui`/`crossterm`. Unlock happens before raw mode (agent session or the usual password + key prompts); the data key stays in memory and no plaintext is written to disk or stdout.
+
+- **Passwords tab:** all entries; password, notes and custom-field values are masked until `s` shows all password data. Filter matches domain, username and field names only — never secret values.
+- **OTP tab:** live codes for standalone `totp.age` seeds and embedded password seeds, with a countdown gauge.
+- **Overview tab:** names/counts for envs, files and SSH entries; private keys and env values are never rendered.
+- **Clipboard:** native clipboard via `arboard` on X11/Wayland; copied values are cleared after 20 seconds if unchanged. If no clipboard service is available, a status message is shown and the UI keeps running.
+- **Keys:** `Tab`/`Shift+Tab` or `l`/`h` switch tabs, `/` filters, `s` shows password data, `Enter` copies the selected password/current code, `Shift+Enter` copies an embedded OTP on Passwords, `r` reloads, `L` locks the agent and quits, `?` shows help, `q`/`Esc` quits. Terminal state is restored on exit.
+
+The browser is deliberately read-only: add/edit/delete and plaintext exports stay in the CLI, with their existing confirmations.
+
 ### Password commands
 
 ```bash
@@ -828,6 +840,7 @@ See workspace `Cargo.toml` for pinned versions (`hkdf`, `sha2`, `tar`, `age-core
 | **Snapshot** | `system snapshot export --path`, `system snapshot import --path` |
 | **Config** | `system config show`, `system config set`, `system config path` |
 | **Session** | `unlock`, `lock` |
+| **Browser TUI** | `ui` |
 | **Age** | `age encrypt`, `age decrypt`, `age identity` |
 | **Passwords** | `pass search`, `pass get`, `pass ls`, `pass add`, `pass edit`, `pass del` |
 | **Envs** | `env ls`, `env get`, `env set`, `env unset`, `env add`, `env del`, `env export`, `env load`, `env hook` |

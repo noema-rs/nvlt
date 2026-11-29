@@ -27,6 +27,14 @@ nvlt system status
 nvlt system panic                   # emergency local wipe
 ```
 
+## Interactive browser
+
+```bash
+nvlt ui       # read-only tabs: OTP codes, passwords, vault overview
+```
+
+Uses the cached agent session when available. Password values stay masked until `s`; `Enter` copies the password or current code, `Shift+Enter` copies an embedded OTP, and `?` lists all keys.
+
 ## Session agent (Unix)
 
 ```bash

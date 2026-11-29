@@ -11,6 +11,7 @@ This is **version 2**: no auth TOTP, no rate limit, no device binding. v1 vaults
 - **Files** — encrypt arbitrary files into the vault
 - **TOTP** — standalone site seeds (separate from login passwords; unchanged from v1)
 - **SSH** — named keys in `ssh.age`, activate/deactivate under `~/.ssh`
+- **Browser TUI** — `nvlt ui`, read-only tabs for all TOTP codes, password entries and a metadata overview; password data masked until `s`, with `Enter`/`Shift+Enter` copy
 - **Age** — `age encrypt` / `decrypt` / `identity` as a thin passthrough over the `age` crate
 - **Snapshot** — `system snapshot export` / `import` for `host.age` + `host.pub` in a public git repo
 - **Panic** — if the machine is compromised, `nvlt system panic` wipes local ciphertext after confirmation; recovery uses your git snapshot and `nvlt system init --from-snapshot` (keep the backup key offline)
@@ -26,6 +27,7 @@ cargo install --path cli        # optional
 nvlt system init
 nvlt unlock --for 10m
 nvlt pass ls
+nvlt ui                # interactive browser (OTP / passwords / overview)
 ```
 
 New machine with a git clone of the snapshot repo (copy `.nvlt-sync/host.key` from the export machine or use `--identity`, and bring the main unlock key):
@@ -43,7 +45,7 @@ nvlt system snapshot import --path ./my-secrets-repo
 
 ## Documentation
 
-Usage guide: **[USAGE.md](./USAGE.md)** — `pass`, `totp`, `ssh`, `env`, `files`, `age`, unlock, and `system`.
+Usage guide: **[USAGE.md](./USAGE.md)** — `pass`, `totp`, `ssh`, `env`, `files`, `ui`, `age`, unlock, and `system`.
 
 Releases (tags + GitHub Actions): **[RELEASING.md](./RELEASING.md)**.
 

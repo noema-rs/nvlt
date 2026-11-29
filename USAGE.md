@@ -117,6 +117,33 @@ nvlt totp import ~/seed.txt
 
 ---
 
+## Interactive browser (`nvlt ui`)
+
+A read-only full-screen view of the vault. It reuses the agent session (or asks for the master password and key file before entering full-screen mode).
+
+| Tab | Contents |
+|-----|----------|
+| Passwords | Every `(domain, username)` entry; password masked until shown with `s`, with notes and custom fields in the detail pane |
+| OTP | Live codes from standalone seeds **and** embedded password TOTP entries, with countdown |
+| Overview | Names and counts for passwords, TOTP, env profiles, files and SSH keys (no secret values) |
+
+| Key | Action |
+|-----|--------|
+| `Tab` / `Shift+Tab` or `l` / `h` | Switch tab |
+| `j` / `k` or arrows | Move selection / scroll overview |
+| `/` | Filter the current tab (Enter keeps, Esc clears) |
+| `s` | Show/hide all password data (never TOTP seeds) |
+| `Enter` | Copy selected password on Passwords; copy current code on OTP |
+| `Shift+Enter` | Copy embedded OTP on Passwords; no-op on OTP |
+| `r` | Reload stores from disk |
+| `L` | Lock the agent session and quit |
+| `?` | Help |
+| `q` / `Esc` | Quit |
+
+Copy uses the native clipboard (X11 or Wayland). Copied values are cleared after 20 seconds unless they have already been replaced. The TUI never writes plaintext to disk or stdout, and does not add/edit/delete entries.
+
+---
+
 ## SSH (`nvlt ssh`)
 
 Private/public key material in `ssh.age`. **Activate** writes keys to `~/.ssh/nvlt_<name>` and `nvlt_<name>.pub` (file copy with restricted permissions on the private key).
@@ -275,6 +302,7 @@ The **sync host passphrase** is separate from the vault master password. Sync pr
 |---------|---------|------------------------|
 | Passwords | `nvlt pass` | Yes |
 | Standalone TOTP | `nvlt totp` | Yes |
+| Interactive browser | `nvlt ui` | Yes |
 | SSH | `nvlt ssh` | Yes |
 | Envs | `nvlt env` | Yes |
 | Files | `nvlt files` | Yes (encrypt/decrypt) |
