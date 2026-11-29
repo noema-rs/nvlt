@@ -5,7 +5,7 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "nvlt";
-  version = "0.1.54";
+  version = "0.2.0";
 
   src = lib.cleanSource ./.;
 

@@ -97,7 +97,7 @@ enum Command {
         #[command(subcommand)]
         cmd: SshCmd,
     },
-    /// Interactive read-only browser for passwords, TOTP codes and vault overview
+    /// Interactive browser for passwords, TOTP codes, SSH keys, envs, files and overview
     Ui,
 }
 

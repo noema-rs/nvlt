@@ -119,28 +119,35 @@ nvlt totp import ~/seed.txt
 
 ## Interactive browser (`nvlt ui`)
 
-A read-only full-screen view of the vault. It reuses the agent session (or asks for the master password and key file before entering full-screen mode).
+A full-screen browser of the vault. It reuses the agent session (or asks for the master password and key file before entering full-screen mode). The header shows the version and, when an agent session is cached, how long it has been idle and how much time is left.
 
 | Tab | Contents |
 |-----|----------|
-| Passwords | Every `(domain, username)` entry; password masked until shown with `s`, with notes and custom fields in the detail pane |
+| Passwords | Every `(domain, username)` entry; password masked until shown with `s`, with notes and custom fields in the scrollable detail pane |
 | OTP | Live codes from standalone seeds **and** embedded password TOTP entries, with countdown |
-| Overview | Names and counts for passwords, TOTP, env profiles, files and SSH keys (no secret values) |
+| SSH | Registered keys with host/user and whether they are active; `Enter` installs the selected key under `~/.ssh` (same as `nvlt ssh activate`) |
+| Env | Profiles and their variable counts; `Enter` shows the selected profile's values |
+| Files | Names of encrypted files that exist in the vault; contents are not shown |
+| Overview | Counts by type: passwords, TOTP (standalone/embedded), env profiles/variables, files and SSH keys/active (no secret values) |
 
 | Key | Action |
 |-----|--------|
+| `1` – `6` | Jump directly to a tab |
 | `Tab` / `Shift+Tab` or `l` / `h` | Switch tab |
-| `j` / `k` or arrows | Move selection / scroll overview |
+| `j` / `k` or arrows | Move selection (scroll a focused detail pane) |
+| `PgUp` / `PgDn` | Move a page at a time |
 | `/` | Filter the current tab (Enter keeps, Esc clears) |
 | `s` | Show/hide all password data (never TOTP seeds) |
-| `Enter` | Copy selected password on Passwords; copy current code on OTP |
-| `Shift+Enter` | Copy embedded OTP on Passwords; no-op on OTP |
+| `d` | Focus/unfocus the details pane on Passwords or Env |
+| `Enter` | Copy password on Passwords; copy code on OTP; show env values on Env; activate SSH key on SSH |
+| `Shift+Enter` | Copy embedded OTP on Passwords; no-op elsewhere |
+| `Esc` | Hide env values (or clear the filter), then quit |
 | `r` | Reload stores from disk |
 | `L` | Lock the agent session and quit |
-| `?` | Help |
-| `q` / `Esc` | Quit |
+| `?` | Help (scrollable) |
+| `q` / `Ctrl+C` | Quit |
 
-Copy uses the native clipboard (X11 or Wayland). Copied values are cleared after 20 seconds unless they have already been replaced. The TUI never writes plaintext to disk or stdout, and does not add/edit/delete entries.
+Every list and detail pane scrolls. Copy uses the native clipboard (X11 or Wayland). Copied values are cleared after 20 seconds unless they have already been replaced. The browser does not add/edit/delete entries; the only write is explicit SSH activation, which writes the key under `~/.ssh` with restricted permissions.
 
 ---
 
@@ -320,6 +327,5 @@ The **sync host passphrase** is separate from the vault master password. Sync pr
 
 ## See also
 
-- [README.md](./README.md) — overview and quick start  
-- [INIT.md](./INIT.md) — full CLI reference, workflows, configuration  
-- [VERSION_2.md](./VERSION_2.md) — v1 → v2 differences  
+- [README.md](./README.md) — overview and quick start
+- [INIT.md](./INIT.md) — full CLI reference, workflows, configuration

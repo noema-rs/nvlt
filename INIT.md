@@ -12,7 +12,7 @@
 
 Vault data lives in `.age` files under `~/.nvlt` by default. The **unlock key** feeds the key layer of the KDF chain and is never stored under the vault root; the **backup unlock key** stays strictly offline. **nvlt does not persist credential plaintext on its own.**
 
-This document describes **version 2**. v1 vaults (TOTP-composite key, `rate/` duplas, device binding) are re-initialized from a snapshot; there is no in-place upgrade. See `VERSION_2.md` for the redesign.
+This document describes the current vault format. Older v1 vaults (TOTP-composite key, `rate/` duplas, device binding) are re-initialized from a snapshot; there is no in-place upgrade.
 
 ---
 
@@ -190,6 +190,8 @@ Unlike a config flag or a device fingerprint, the unlock key **is cryptographic 
 1. **Session left unlocked too long** — an attacker at an unlocked terminal never hits any check. Mitigation: sensible agent TTL + sliding idle timeout; documented.
 2. **Private key saved on disk unencrypted** — key + ciphertext in hand = vault open (modulo password). Mitigation: hard warning at unlock + optional passphrase wrap.
 
+An attacker who obtains `config.toml` (including `lock`), the main key file and the `.age` files can guess the master password offline without any interaction; the Argon2id chain is the only brake. Keep the key off the machine and the agent TTL short.
+
 Device binding and rate limiting were removed in v2: they protect against neither risk, and a protocol-aware attacker bypasses both.
 
 ### Why derive from key material, not time-based codes
@@ -356,6 +358,8 @@ For 2FA-only services. Site TOTPs tied to logins live embedded in `pass.age`. Th
 }
 ```
 
+All example values in this document — passwords such as `hunter2`, TOTP seeds such as `JBSWY3DPEHPK3PXP`, tokens such as `sk-abc123`, PINs and recovery codes — are placeholders. Never reuse them in a real vault.
+
 ---
 
 ## CLI
@@ -364,15 +368,20 @@ Lifecycle and admin commands live under `system`; data commands stay top level. 
 
 ### Interactive browser (`nvlt ui`)
 
-Full-screen read-only browser built with `ratatui`/`crossterm`. Unlock happens before raw mode (agent session or the usual password + key prompts); the data key stays in memory and no plaintext is written to disk or stdout.
+Full-screen browser built with `ratatui`/`crossterm`. Unlock happens before raw mode (agent session or the usual password + key prompts); the data key stays in memory and the browser itself writes no plaintext to disk or stdout.
 
+- **Six tabs:** `1` Passwords, `2` OTP, `3` SSH, `4` Env, `5` Files, `6` Overview. `Tab`/`Shift+Tab`, `l`/`h` and the digit keys switch tabs; `l`/`h` wrap around.
 - **Passwords tab:** all entries; password, notes and custom-field values are masked until `s` shows all password data. Filter matches domain, username and field names only — never secret values.
 - **OTP tab:** live codes for standalone `totp.age` seeds and embedded password seeds, with a countdown gauge.
-- **Overview tab:** names/counts for envs, files and SSH entries; private keys and env values are never rendered.
+- **SSH tab:** named keys with activation status; `Enter` installs the selected key under `~/.ssh/<name>` (and `<name>.pub`) exactly like `nvlt ssh activate`. This is the browser's only write.
+- **Env tab:** profiles with variable counts; `Enter` reveals or hides the selected profile's values. `d` focuses the detail pane.
+- **Files tab:** names of stored files only; contents are never decrypted or rendered.
+- **Overview tab:** counts by type — password entries, standalone/embedded TOTP seeds, env profiles/variables/unreadable profiles, encrypted files, and SSH keys/active keys. Private keys and env values are never rendered.
+- **Scrolling:** `j`/`k` and `PgUp`/`PgDn` scroll lists; with `d` the detail pane takes `j`/`k` instead. The help popup scrolls too.
 - **Clipboard:** native clipboard via `arboard` on X11/Wayland; copied values are cleared after 20 seconds if unchanged. If no clipboard service is available, a status message is shown and the UI keeps running.
-- **Keys:** `Tab`/`Shift+Tab` or `l`/`h` switch tabs, `/` filters, `s` shows password data, `Enter` copies the selected password/current code, `Shift+Enter` copies an embedded OTP on Passwords, `r` reloads, `L` locks the agent and quits, `?` shows help, `q`/`Esc` quits. Terminal state is restored on exit.
+- **Keys:** `/` filters, `s` shows password data, `Enter` copies the selected password/current code or activates the selected SSH key or reveals the selected env profile, `Shift+Enter` copies an embedded OTP on Passwords, `d` toggles detail focus, `r` reloads, `L` locks the agent and quits, `?` shows help, `Esc` closes an env detail, `q`/`Esc` quits. Terminal state is restored on exit.
 
-The browser is deliberately read-only: add/edit/delete and plaintext exports stay in the CLI, with their existing confirmations.
+The browser never adds, edits or deletes entries and never exports plaintext to disk; those operations stay in the CLI with their existing confirmations.
 
 ### Password commands
 

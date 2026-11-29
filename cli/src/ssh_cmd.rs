@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
+use secrecy::SecretString;
 use vault_ssh::{NewSshEntry, SshStore};
 
 use crate::config::set_private_file_permissions;
@@ -83,10 +84,12 @@ pub fn list(config: &crate::config::Config) -> Result<(), CliError> {
     Ok(())
 }
 
-pub fn activate(config: &crate::config::Config, name: &str) -> Result<(), CliError> {
-    let layout = VaultLayout::from_config(config);
-    let session = UnlockSession::unlock_data_key(config, &layout)?;
-    let mut store = load_store(&session, &layout)?;
+pub fn activate_entry(
+    store: &mut SshStore,
+    key: &SecretString,
+    layout: &VaultLayout,
+    name: &str,
+) -> Result<PathBuf, CliError> {
     let (priv_path, pub_path) = key_paths(name)?;
     fs::create_dir_all(ssh_dir())?;
     {
@@ -104,7 +107,29 @@ pub fn activate(config: &crate::config::Config, name: &str) -> Result<(), CliErr
         }
         entry.installed_paths = installed;
     }
-    save_store(&store, &session, &layout)?;
+    store.save_path(key, &layout.ssh).map_err(CliError::from)?;
+    set_private_file_permissions(&layout.ssh)?;
+    Ok(priv_path)
+}
+
+pub fn activate_with_key(
+    key: &SecretString,
+    layout: &VaultLayout,
+    name: &str,
+) -> Result<PathBuf, CliError> {
+    let mut store = if layout.ssh.is_file() {
+        SshStore::load_path(key, &layout.ssh).map_err(CliError::from)?
+    } else {
+        return Err(CliError::Config(format!("SSH entry not found: {name}")));
+    };
+    let path = activate_entry(&mut store, key, layout, name)?;
+    Ok(path)
+}
+
+pub fn activate(config: &crate::config::Config, name: &str) -> Result<(), CliError> {
+    let layout = VaultLayout::from_config(config);
+    let session = UnlockSession::unlock_data_key(config, &layout)?;
+    let priv_path = activate_with_key(&session.data_key, &layout, name)?;
     println!("Activated '{name}' at {}", priv_path.display());
     Ok(())
 }

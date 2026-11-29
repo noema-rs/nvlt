@@ -49,6 +49,7 @@ fn handle(req: Request) -> Response {
                         active: true,
                         vault_root: Some(s.vault_root.to_string_lossy().into_owned()),
                         expires_in_secs: Some(remaining),
+                        ttl_secs: Some(s.ttl.as_secs()),
                     };
                 }
                 *guard = None;
@@ -57,6 +58,7 @@ fn handle(req: Request) -> Response {
                 active: false,
                 vault_root: None,
                 expires_in_secs: None,
+                ttl_secs: None,
             }
         }
         Request::Store {

@@ -2,24 +2,24 @@
 
 ## Purpose
 
-Defines the read-only full-screen vault browser exposed as `nvlt ui`.
+Defines the full-screen vault browser exposed as `nvlt ui`.
 
 ## Requirements
 
-### Requirement: Read-only tabs
-The browser SHALL expose three views: passwords, OTP codes, and an overview. Tabs SHALL switch with `Tab`/`Shift+Tab` or `l`/`h`. It SHALL allow filtering and reloading, and SHALL NOT add, edit, delete, or export entries in plaintext.
+### Requirement: Browser tabs
+The browser SHALL expose six views: passwords, OTP codes, SSH keys, env profiles, files, and an overview. Tabs SHALL switch with `Tab`/`Shift+Tab`, `l`/`h`, or the number keys `1`–`6`. It SHALL allow filtering and reloading, and SHALL NOT add, edit, delete, or export entries in plaintext.
 
 #### Scenario: All password entries visible
 - **WHEN** the user opens the passwords view with a vault containing several `(domain, username)` entries
 - **THEN** every entry is listed with its domain, username, and whether it has TOTP and extra fields
 
-#### Scenario: Horizontal tab navigation
-- **WHEN** the user presses `l` or `h`
-- **THEN** the next or previous tab becomes active
+#### Scenario: Horizontal and numbered tab navigation
+- **WHEN** the user presses `l` or `h`, or a digit from `1` to `6`
+- **THEN** the next/previous tab or the tab with that number becomes active
 
 #### Scenario: No mutation
 - **WHEN** the user presses navigation, filter, show, or copy keys
-- **THEN** no vault file is rewritten and no entry is modified
+- **THEN** no vault file is rewritten and no entry is modified, except for the tracked paths written by explicit SSH activation
 
 ### Requirement: Masked secrets
 Password values, notes, and custom-field values SHALL be hidden by default. The `s` key SHALL toggle display of all password data at once and SHALL NOT reveal TOTP seeds or alter TOTP codes. Filtering SHALL match only domain, username, and field names, never secret values.
@@ -43,8 +43,30 @@ The OTP view SHALL show current codes from both standalone seeds and TOTP seeds 
 - **WHEN** the vault has one standalone TOTP seed and one password entry with an embedded seed
 - **THEN** both codes appear in the OTP view with their remaining seconds and source
 
+### Requirement: Scrollable views
+Every list and detail pane SHALL scroll so that all rows remain reachable on short terminals. Movement keys SHALL keep the selected row visible, and a focused detail pane SHALL scroll with `j`/`k` instead of moving the list selection. The help popup SHALL also be scrollable.
+
+#### Scenario: Long list on a short terminal
+- **WHEN** a tab contains more entries than fit on screen and the user moves the selection past the visible window
+- **THEN** the window scrolls and the selected row stays visible
+
+#### Scenario: Details focus
+- **WHEN** the user presses `d` on Passwords or Env and then `j`/`k`
+- **THEN** only the details pane scrolls; pressing `d` again returns focus to the list
+
+### Requirement: SSH, env and file views
+The SSH view SHALL list registered key names with optional host/user metadata and activation status; pressing `Enter` SHALL activate the selected key under `~/.ssh`, using the same paths and permissions as `nvlt ssh activate`. The env view SHALL list profiles with their variable counts and SHALL display the selected profile's values only after `Enter`. The files view SHALL list the names of stored files only, without decrypting their contents.
+
+#### Scenario: Activate an SSH key
+- **WHEN** the user selects an SSH entry and presses `Enter`
+- **THEN** its key material is installed under `~/.ssh`, the tracked paths are saved in `ssh.age`, and the status line reports the result
+
+#### Scenario: Reveal env values
+- **WHEN** the user presses `Enter` on an env profile
+- **THEN** its variable names and values appear in a scrollable detail pane; `Esc` hides them again
+
 ### Requirement: Overview metadata only
-The overview SHALL list names and counts for password entries, standalone TOTP seeds, environment profiles, files, and SSH keys. It SHALL NOT display environment variable values or private key material.
+The overview SHALL group entries by type and show one count per type: password entries, standalone and embedded TOTP seeds, env profiles/variables, files, and SSH keys/active keys. It SHALL NOT display individual names or secret values.
 
 #### Scenario: SSH entry in overview
 - **WHEN** the vault contains an SSH key entry
@@ -62,7 +84,7 @@ The browser SHALL copy on `Enter`: the selected password on the Passwords tab, o
 - **THEN** the UI remains open and reports that copying is unavailable
 
 ### Requirement: Session and terminal safety
-Unlock SHALL happen before raw mode is enabled, reusing the cached agent session when present. On exit the terminal SHALL be restored. The browser SHALL NOT write plaintext to disk or stdout or log secret values.
+Unlock SHALL happen before raw mode is enabled, reusing the cached agent session when present. On exit the terminal SHALL be restored. The browser SHALL NOT write plaintext to disk or stdout or log secret values, except for the explicit SSH activation described above. The header SHALL show the version and either the cached session's idle/remaining time or the time the browser has been open.
 
 #### Scenario: Reuse agent session
 - **WHEN** a valid agent session exists and the user runs `nvlt ui`

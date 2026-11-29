@@ -23,6 +23,8 @@ pub enum Response {
         active: bool,
         vault_root: Option<String>,
         expires_in_secs: Option<u64>,
+        #[serde(default)]
+        ttl_secs: Option<u64>,
     },
     DataKey {
         data_key_b64: String,

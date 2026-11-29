@@ -454,7 +454,6 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
 
-        let plain_path = dir.join("plain.txt");
         let ct_path = dir.join("ct.age");
         write_passphrase_ciphertext_for_test("correct horse", &ct_path, b"secret payload");
         let ciphertext = fs::read(&ct_path).unwrap();

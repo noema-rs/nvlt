@@ -56,8 +56,11 @@ pub fn status(config: &Config) -> Result<(), CliError> {
     println!("  envs dir:  {}", flag(layout.envs_dir.is_dir()));
     println!("  files dir: {}", flag(layout.files_dir.is_dir()));
     match crate::agent::agent_status() {
-        Ok(Some((root, secs))) if root == layout.root.to_string_lossy() => {
-            println!("  agent:     unlocked (expires in {secs}s idle)");
+        Ok(Some(info)) if info.vault_root == layout.root.to_string_lossy() => {
+            println!(
+                "  agent:     unlocked (expires in {}s idle)",
+                info.expires_in_secs
+            );
         }
         Ok(Some(_)) => println!("  agent:     unlocked (different vault path)"),
         Ok(None) => println!("  agent:     locked"),

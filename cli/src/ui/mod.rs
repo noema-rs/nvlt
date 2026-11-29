@@ -59,7 +59,7 @@ pub fn run() -> Result<(), CliError> {
 
     loop {
         app.tick(&mut clipboard);
-        terminal.draw(|frame| view::render(frame, &app))?;
+        terminal.draw(|frame| view::render(frame, &mut app))?;
         if !event::poll(Duration::from_millis(250))? {
             continue;
         }

@@ -1,3 +1,10 @@
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AgentSessionInfo {
+    pub vault_root: String,
+    pub expires_in_secs: u64,
+    pub ttl_secs: Option<u64>,
+}
+
 #[cfg(unix)]
 mod client;
 #[cfg(unix)]
@@ -96,7 +103,7 @@ pub fn lock() -> Result<(), crate::error::CliError> {
 }
 
 #[cfg(not(unix))]
-pub fn agent_status() -> Result<Option<(String, u64)>, crate::error::CliError> {
+pub fn agent_status() -> Result<Option<AgentSessionInfo>, crate::error::CliError> {
     Ok(None)
 }
 

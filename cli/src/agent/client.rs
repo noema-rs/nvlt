@@ -7,6 +7,7 @@ use secrecy::{ExposeSecret, SecretString};
 
 use crate::agent::paths::socket_path;
 use crate::agent::protocol::{Request, Response};
+use crate::agent::AgentSessionInfo;
 use crate::error::CliError;
 
 enum ConnectError {
@@ -110,7 +111,7 @@ pub fn lock() -> Result<(), CliError> {
     }
 }
 
-pub fn agent_status() -> Result<Option<(String, u64)>, CliError> {
+pub fn agent_status() -> Result<Option<AgentSessionInfo>, CliError> {
     let resp = match exchange(&Request::Status) {
         Ok(r) => r,
         Err(CliError::AgentUnavailable) => return Ok(None),
@@ -121,7 +122,12 @@ pub fn agent_status() -> Result<Option<(String, u64)>, CliError> {
             active: true,
             vault_root: Some(root),
             expires_in_secs: Some(secs),
-        } => Ok(Some((root, secs))),
+            ttl_secs,
+        } => Ok(Some(AgentSessionInfo {
+            vault_root: root,
+            expires_in_secs: secs,
+            ttl_secs,
+        })),
         Response::Status { active: false, .. } => Ok(None),
         Response::Error { message } => Err(CliError::Config(message)),
         _ => Ok(None),
