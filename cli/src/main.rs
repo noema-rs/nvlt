@@ -14,6 +14,7 @@ mod paths;
 mod prompts;
 mod snapshot;
 mod ssh_cmd;
+mod ui;
 mod unlock;
 mod wipe;
 
@@ -96,6 +97,8 @@ enum Command {
         #[command(subcommand)]
         cmd: SshCmd,
     },
+    /// Interactive read-only browser for passwords, TOTP codes and vault overview
+    Ui,
 }
 
 #[derive(Subcommand, Debug)]
@@ -127,6 +130,7 @@ fn dispatch(command: Command) -> Result<(), CliError> {
         Command::Files { cmd } => run_files(cmd),
         Command::Totp { cmd } => run_totp(cmd),
         Command::Ssh { cmd } => run_ssh(cmd),
+        Command::Ui => ui::run(),
     }
 }
 

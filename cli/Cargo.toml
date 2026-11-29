@@ -34,3 +34,6 @@ serde_json = { workspace = true }
 thiserror = { workspace = true }
 toml = { workspace = true }
 nix = { workspace = true }
+ratatui = { workspace = true }
+crossterm = { workspace = true }
+arboard = { workspace = true }
