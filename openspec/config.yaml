@@ -9,7 +9,7 @@ context: |
   Key inventory: sync identity key (user-chosen path, separate from git bundle), main unlock key (off machine), backup unlock key (strictly offline) + 1 master password.
   Removed in v2: auth OTP/TOTP for unlock, rate limit, device binding, reveal, recovery bundle, rate-limit key, 2nd password (old recovery-bundle passphrase). `nvlt totp` site seeds are untouched.
   Sync: user.age/user.pub in git bundle; sync private key never in bundle. Panic deletes local .age files; recovery = git snapshot + init --from-snapshot.
-  CLI: lifecycle/admin under `system` (init | status | backup | recover | rotate | snapshot | panic | config); data commands top level: pass, env, files, totp, ssh, unlock, lock, age (agent hidden). No `help` subcommand (bare `nvlt` lists commands).
+  CLI: lifecycle/admin under `system` (init | status | backup | recover | rotate | snapshot | panic | config); data commands top level: pass, env, files, totp, ssh, ui, unlock, lock, age (agent hidden). `ui` is a read-only ratatui browser with masked secrets and native clipboard. No `help` subcommand (bare `nvlt` lists commands).
   Workspace crates: core, passwords, envs, files, totp, ssh, cli (binary nvlt). Nix flake dev shell (rustc from nixpkgs unstable).
   Toolchain: match dev environment (currently Rust 1.98.x, edition 2021 unless flake pins otherwise).
   Docs: root README.md + INIT.md (English); README.md per crate; /// rustdoc on public API only.

@@ -1,0 +1,7 @@
+- [x] Add pinned ratatui/crossterm/arboard dependencies and wire `nvlt ui` into CLI dispatch
+- [x] Implement app state: store loading, filtering, show-all toggle and clipboard lifecycle
+- [x] Implement passwords, OTP and overview views plus help/footer
+- [x] Add unit tests for filtering, merging OTP sources and selection bounds
+- [x] Update README.md, USAGE.md, INIT.md and cli/README.md
+- [x] Update vault-cli spec and add vault-ui spec
+- [x] Run cargo fmt, cargo test --workspace and cargo clippy --workspace -- -D warnings
